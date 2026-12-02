@@ -1,0 +1,65 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Nothing here writes to the repo.
+permissions:
+  contents: read
+
+# A newer push supersedes an in-flight run on the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # No `version:` on purpose: `packageManager` in package.json pins pnpm, and setting it in
+      # both places fails with ERR_PNPM_BAD_PM_VERSION.
+      - uses: pnpm/action-setup@v6
+
+      # Node version comes from .nvmrc, so CI and a contributor's shell cannot disagree.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # ---- gates: a non-zero exit fails the build ----------------------------------------
+      # Later checks (knowledge validation) append here.
+
+      # The ADR index is generated from the records. Forget to regenerate it, or edit it by hand,
+      # and the index lies about which decisions exist and what state they are in.
+      - run: pnpm adr-index:check
+      # Scenario tests for the generator (fenced examples, comment blocks, drift, CRLF, inline comments).
+      - run: pnpm adr-index:test
+
+      # taxonomy.md and taxonomy.schema.json must agree, and every example header must validate.
+      # The tests also guard the schema's rejection cases (dropped values, `all` mixed, bad tags).
+      - run: pnpm taxonomy:check
+      - run: pnpm taxonomy:test
+
+      # Code quality. `lint` covers scripts/ and every package; `format:check` covers code and
+      # config only (Markdown is excluded in .prettierignore).
+      - run: pnpm lint
+      - run: pnpm format:check
+
+      # Packages: build, types, then their node --test suites (pnpm -r fans out to each package).
+      - run: pnpm build
+      # The package export must resolve to the built file (self-reference by name hits `exports`).
+      - run: >-
+          pnpm --filter @brand/knowledge exec node --input-type=module
+          -e "const k = await import('@brand/knowledge'); if (typeof k.loadKnowledge !== 'function') process.exit(1)"
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      # knowledge/knowledge-map.md is generated from the knowledge files' headers and ## headings.
+      # A stale map routes agents to the wrong files; the check prints the differing lines.
+      - run: pnpm knowledge:map:check

@@ -1,0 +1,36 @@
+{
+  "name": "brand-hub",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "lint": "eslint scripts *.mjs && pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "adr-index": "node scripts/adr-index.mjs",
+    "adr-index:check": "node scripts/adr-index.mjs --check",
+    "adr-index:test": "node --test scripts/adr-index.test.mjs",
+    "knowledge:map": "node packages/knowledge/src/map-cli.ts",
+    "knowledge:map:check": "node packages/knowledge/src/map-cli.ts --check",
+    "taxonomy:check": "node scripts/taxonomy-check.mjs",
+    "taxonomy:test": "node --test scripts/taxonomy-check.test.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "ajv": "^8.20.0",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.74.0",
+    "yaml": "^2.9.1"
+  }
+}
