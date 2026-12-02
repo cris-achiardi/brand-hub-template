@@ -18,8 +18,10 @@ Two placeholders live in Markdown only. Nothing parses them, so the build passes
 | `{{BRAND_NAME}}`  | The brand's name                                                             |
 | `{{BRAND_OWNER}}` | Whoever edits knowledge and signs files off (sets `confirmed`, `evidence: decided`) |
 
-- [ ] Find them: `git grep -n '{{'`
-- [ ] Replace each one. Done when `git grep -n '{{'` prints only this file.
+- [ ] Find them: `git grep -n -F -e '{{BRAND_NAME}}' -e '{{BRAND_OWNER}}'`
+- [ ] Replace each one. Done when that command prints only lines in this file. (A plain
+      `git grep '{{'` also finds GitHub Actions expressions like `${{ github.ref }}` in
+      `.github/workflows/checks.yml`; those are not placeholders and stay.)
 
 ## 3. Rename the package scope
 
@@ -60,8 +62,14 @@ and `FOLDER_ORDER` (which folders sort first inside a map group).
 
 ## 6. Replace the example knowledge
 
-- [ ] Rename `knowledge/example-project/` to a real project (and its `project` value), or delete
-      it and remove `example-project` from the vocabulary.
+- [ ] Rename `knowledge/example-project/` to a real project, and rename the `example-project`
+      value with it in all three vocabulary files (step 5).
+- [ ] **No project yet?** Delete the folder but keep `example-project` in the `project` vocabulary
+      until the first real project replaces it. Do not empty the list: JSON Schema rejects an
+      empty `enum`, and every check that reads knowledge then fails with "enum must have non-empty
+      array", even with only `brand/` files. (Dropping the `project` field altogether is a schema
+      change to `taxonomy.md`, `taxonomy.schema.json`, `frontmatter.ts` and the tests; record it
+      as an ADR superseding 0010 decision 3.)
 - [ ] Rewrite `knowledge/brand/principles.md`, `voice-and-tone.md` and `anti-patterns.md`, or
       replace them. Set `status`, `evidence` and `confirmed` honestly and drop the placeholder `note`.
 - [ ] Follow [`knowledge/README.md`](./knowledge/README.md) for every new file.
