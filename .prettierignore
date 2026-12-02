@@ -1,0 +1,11 @@
+# Prettier formats code and config only. Markdown is prose and ADR tables:
+# rewrapping it would make noisy diffs, and adr-index.mjs owns the ADR index table's padding.
+knowledge/**
+docs/**
+docs/references/**
+**/*.md
+pnpm-lock.yaml
+
+# Build output
+**/dist/**
+**/coverage/**

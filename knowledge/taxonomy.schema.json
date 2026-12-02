@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:brand-hub:knowledge/taxonomy.schema.json",
+  "title": "Knowledge file frontmatter",
+  "description": "Frontmatter header of every file in knowledge/. Mirrors knowledge/taxonomy.md. Cross-field rules (id = <folder>-<filename>, unique ids, related resolves, folder matches scope/project) are checked by the knowledge validator, not here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "description",
+    "type",
+    "status",
+    "audience",
+    "channel",
+    "load_when",
+    "tags",
+    "evidence",
+    "last_updated"
+  ],
+  "oneOf": [
+    { "required": ["scope"] },
+    { "required": ["project"] }
+  ],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "$ref": "#/$defs/text" },
+    "description": { "$ref": "#/$defs/text" },
+    "type": {
+      "enum": ["principle", "voice", "anti-pattern", "positioning", "product", "reference"]
+    },
+    "scope": { "enum": ["org-wide"] },
+    "project": {
+      "enum": ["example-project"]
+    },
+    "status": { "enum": ["final", "wip", "draft"] },
+    "audience": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["customers", "team", "everyone"] }
+    },
+    "channel": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["all", "social", "newsletter", "email", "website", "sales"]
+      },
+      "if": { "contains": { "const": "all" } },
+      "then": { "maxItems": 1 }
+    },
+    "load_when": { "$ref": "#/$defs/text" },
+    "tags": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "voice",
+          "positioning",
+          "audience",
+          "messaging",
+          "writing-craft",
+          "visual-identity",
+          "naming",
+          "product"
+        ]
+      }
+    },
+    "related": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "evidence": { "enum": ["decided", "observed"] },
+    "source": { "$ref": "#/$defs/text" },
+    "last_updated": { "$ref": "#/$defs/date" },
+    "confirmed": {
+      "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }]
+    },
+    "note": { "$ref": "#/$defs/text" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date": {
+      "description": "A real calendar date, YYYY-MM-DD, leap years included (2026-02-31 and 2025-02-29 fail). A regex, not format: date, because format is annotation-only in draft 2020-12: validators may ignore it unless told to assert it, and then impossible dates pass silently.",
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|[0-9]{4}-02-(?:0[1-9]|1[0-9]|2[0-8])|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)$"
+    }
+  }
+}
